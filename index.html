@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interaktif: Aturan Pengisian Tempat - Set B (40 Soal)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+    <!-- MathJax for rendering latex equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-btn { transition: all 0.2s ease-in-out; }
+        .option-btn:hover:not(:disabled) { transform: translateY(-2px); }
+        .palette-btn { transition: all 0.15s ease; }
+        /* Custom scrollbar for question palette */
+        .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-inner flex items-center justify-center">
+                    <i class="fa-solid fa-calculator text-2xl text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">Quiz Interaktif Filling Slots</h1>
+                    <p class="text-xs text-indigo-200">Matematika Wajib — Set B (40 Soal Evaluasi + HOTS)</p>
+                </div>
+            </div>
+
+            <!-- Header Quick Stats -->
+            <div class="flex items-center space-x-3 text-xs sm:text-sm">
+                <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-trophy text-amber-400"></i>
+                    <span class="text-slate-300">Skor:</span>
+                    <strong id="header-score" class="text-emerald-400 font-extrabold text-base">0</strong>
+                </div>
+                <button onclick="openResetModal()" class="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-medium text-xs">
+                    <i class="fa-solid fa-rotate-right"></i> Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT SIDEBAR: QUESTION PALETTE & PROGRESS -->
+        <aside class="lg:col-span-4 xl:col-span-3 space-y-4 order-2 lg:order-1">
+            
+            <!-- Progress Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                <div class="flex justify-between items-center text-xs font-bold text-slate-600">
+                    <span>Kemajuan Quiz</span>
+                    <span id="progress-text" class="text-indigo-600">0 / 40 Dijawab</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+                    <div id="progress-bar" class="bg-indigo-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-center text-xs pt-2 border-t border-slate-100">
+                    <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200">
+                        <span class="block text-slate-500 text-[10px]">Benar</span>
+                        <span id="stat-correct" class="font-extrabold text-emerald-700 text-sm">0</span>
+                    </div>
+                    <div class="bg-rose-50 p-2 rounded-xl border border-rose-200">
+                        <span class="block text-slate-500 text-[10px]">Salah</span>
+                        <span id="stat-wrong" class="font-extrabold text-rose-700 text-sm">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Palette Grid Card -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-grip text-indigo-600"></i> Navigasi Nomor Soal
+                    </h3>
+                    <span class="text-[11px] font-semibold text-slate-400">1 - 40</span>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-semibold text-slate-600">
+                    <button onclick="filterPalette('all')" id="filter-all" class="flex-1 py-1 rounded-lg bg-white text-indigo-600 shadow-xs">Semua</button>
+                    <button onclick="filterPalette('unanswered')" id="filter-unanswered" class="flex-1 py-1 rounded-lg hover:text-indigo-600">Belum</button>
+                    <button onclick="filterPalette('flagged')" id="filter-flagged" class="flex-1 py-1 rounded-lg hover:text-indigo-600"><i class="fa-solid fa-bookmark text-amber-500"></i> Tandai</button>
+                </div>
+
+                <!-- Question Buttons Grid -->
+                <div id="palette-grid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto custom-scroll pr-1">
+                    <!-- Dynamic Palette Injected by JS -->
+                </div>
+
+                <!-- Legend -->
+                <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-500 font-medium">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Benar
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span> Salah
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span> Belum Dijawab
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-bookmark text-amber-500 text-xs"></i> Ditandai
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complete Quiz Button -->
+            <button onclick="finishQuizModal()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-sm">
+                <i class="fa-solid fa-flag-checkered"></i> Selesaikan Quiz & Lihat Rekap
+            </button>
+        </aside>
+
+        <!-- RIGHT CONTENT: QUESTION CARD & EXPLANATION -->
+        <section class="lg:col-span-8 xl:col-span-9 space-y-6 order-1 lg:order-2">
+            
+            <!-- Main Question Card -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                
+                <!-- Card Top Bar -->
+                <div class="bg-slate-50 border-b border-slate-200 p-4 sm:px-6 flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span id="question-badge" class="px-3 py-1 bg-indigo-100 text-indigo-800 font-bold text-xs rounded-full">
+                            Soal Nomor 1
+                        </span>
+                        <span id="category-tag" class="text-xs text-slate-500 font-medium hidden sm:inline-block">
+                            • Kaidah Pencacahan
+                        </span>
+                    </div>
+
+                    <button id="flag-btn" onclick="toggleFlagCurrentQuestion()" class="text-xs font-semibold px-3 py-1.5 rounded-xl border transition flex items-center gap-1.5 text-slate-600 border-slate-300 hover:bg-slate-100">
+                        <i class="fa-regular fa-bookmark"></i> <span>Tandai Ragu</span>
+                    </button>
+                </div>
+
+                <!-- Question Body -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Question Text -->
+                    <div id="question-text" class="text-slate-800 font-medium text-base sm:text-lg leading-relaxed">
+                        <!-- Dynamic Question Text -->
+                    </div>
+
+                    <!-- Answer Options Grid -->
+                    <div id="options-container" class="space-y-3">
+                        <!-- Dynamic Options Injected by JS -->
+                    </div>
+
+                    <!-- Explanation Card (Shown after answering) -->
+                    <div id="explanation-box" class="hidden p-5 bg-slate-900 text-white rounded-2xl border border-slate-800 space-y-3 shadow-lg">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-lightbulb"></i> Pembahasan Lengkap:
+                            </span>
+                            <span id="result-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+                        </div>
+                        <div id="explanation-content" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-2">
+                            <!-- Dynamic Explanation -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Navigation Footer -->
+                <div class="bg-slate-50 border-t border-slate-200 p-4 sm:px-6 flex justify-between items-center">
+                    <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-2 bg-white border border-slate-300 rounded-xl font-bold text-slate-700 text-xs sm:text-sm hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                    </button>
+
+                    <span class="text-xs font-semibold text-slate-500">
+                        <span id="current-q-index">1</span> dari 40
+                    </span>
+
+                    <button id="next-btn" onclick="nextQuestion()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                        Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- REKAP/FINISH MODAL -->
+    <div id="rekap-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-6 text-center border border-slate-200">
+            <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-3xl font-extrabold mx-auto">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            
+            <div>
+                <h3 class="text-2xl font-extrabold text-slate-800">Hasil Evaluasi Quiz (Set B)</h3>
+                <p class="text-xs text-slate-500 mt-1">Rangkuman Performa Aturan Pengisian Tempat</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-400 block">Skor Total</span>
+                    <span id="modal-score" class="text-2xl font-black text-indigo-600">0 / 100</span>
+                </div>
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-400 block">Akurasi</span>
+                    <span id="modal-accuracy" class="text-2xl font-black text-emerald-600">0%</span>
+                </div>
+                <div>
+                    <span class="text-[11px] font-semibold text-slate-400 block">Dijawab</span>
+                    <span id="modal-answered" class="text-2xl font-black text-slate-700">0 / 40</span>
+                </div>
+            </div>
+
+            <p id="modal-feedback-text" class="text-xs text-slate-600 leading-relaxed px-2">
+                <!-- Feedback message based on score -->
+            </p>
+
+            <div class="flex gap-3">
+                <button onclick="closeRekapModal()" class="flex-1 py-3 bg-slate-200 hover:bg-slate-300 font-bold text-slate-700 text-xs rounded-xl transition">
+                    Tutup & Tinjau Soal
+                </button>
+                <button onclick="executeResetQuiz()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 font-bold text-white text-xs rounded-xl transition">
+                    Ulangi Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM RESET CONFIRMATION MODAL (Pengganti confirm() bawaan browser) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5 text-center border border-slate-200">
+            <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-slate-800">Ulangi Quiz?</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Seluruh jawaban tersimpan dan tanda ragu Anda akan dihapus permanen.
+                </p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 text-xs rounded-xl transition">
+                    Batal
+                </button>
+                <button onclick="executeResetQuiz()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 font-bold text-white text-xs rounded-xl transition">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           30 SOAL KAIDAH PENCACAHAN (FILLING SLOTS) - SET B
+           (Tingkat kesulitan setara dengan soal asli, angka dan konteks berbeda)
+           ========================================================================== */
+        const quizData = [
+            // 1
+            {
+                q: "Dari angka-angka \\(2, 3, 5, 7, 8, 9\\) akan dibuat kode brankas yang terdiri dari 4 digit angka. Berapa banyak kode brankas yang dapat dibentuk jika **angka boleh sama**?",
+                options: ["360", "1.296", "720", "1.024"],
+                answer: 1, // B (1.296)
+                category: "Kode Brankas (Boleh Sama)",
+                explain: "Tersedia 6 pilihan angka \\(\\{2, 3, 5, 7, 8, 9\\}\\) untuk 4 slot kode brankas.<br>Karena angka boleh berulang, setiap slot memiliki 6 pilihan:<br>$$\\text{Total} = 6 \\times 6 \\times 6 \\times 6 = 1.296$$"
+            },
+            // 2
+            {
+                q: "Dari angka-angka \\(2, 3, 5, 7, 8, 9\\) akan dibuat kode brankas 4 digit. Berapa banyak kode brankas yang dapat dibentuk jika **semua angka harus berbeda**?",
+                options: ["360", "1.296", "120", "720"],
+                answer: 0, // A (360)
+                category: "Kode Brankas (Angka Beda)",
+                explain: "Tersedia 6 pilihan angka untuk 4 slot tanpa pengulangan:<br>$$\\text{Total} = 6 \\times 5 \\times 4 \\times 3 = 360 \\text{ susunan}$$"
+            },
+            // 3
+            {
+                q: "Dari angka-angka \\(2, 3, 5, 7, 8, 9\\) dibentuk bilangan 4 digit **berbeda** dan **bernilai genap**. Berapa banyak bilangan yang terbentuk?",
+                options: ["96", "120", "144", "180"],
+                answer: 1, // B (120)
+                category: "Bilangan Genap",
+                explain: "Syarat genap: Digit terakhir (satuan) harus angka genap \\(\\{2, 8\\}\\) = 2 pilihan.<br>• Slot Satuan: 2 pilihan.<br>• Slot Ribuan: 5 sisa pilihan.<br>• Slot Ratusan: 4 sisa pilihan.<br>• Slot Puluhan: 3 sisa pilihan.<br>$$\\text{Total} = 5 \\times 4 \\times 3 \\times 2 = 120$$"
+            },
+            // 4
+            {
+                q: "Dari angka \\(2, 3, 5, 7, 8, 9\\) dibuat bilangan 4 digit **berbeda** yang nilainya **kurang dari 5000**. Berapa banyak bilangan yang dapat dibuat?",
+                options: ["120", "180", "90", "240"],
+                answer: 0, // A (120)
+                category: "Syarat Nilai < N",
+                explain: "Syarat \\(< 5000\\): Slot Ribuan harus diisi angka \\(\\{2, 3\\}\\) = 2 pilihan.<br>• Slot Ribuan: 2 pilihan.<br>• Slot Ratusan: 5 sisa pilihan.<br>• Slot Puluhan: 4 sisa pilihan.<br>• Slot Satuan: 3 sisa pilihan.<br>$$\\text{Total} = 2 \\times 5 \\times 4 \\times 3 = 120$$"
+            },
+            // 5
+            {
+                q: "Dari angka-angka \\(\\{0, 1, 2, 3, 4, 5, 6, 7, 8, 9\\}\\) dibentuk susunan 4 digit **berbeda** dan diurutkan dari yang terkecil ke terbesar. Angka \\(0246\\) berada pada **urutan keberapa**?",
+                options: ["78", "79", "80", "81"],
+                answer: 2, // C (80)
+                category: "Urutan/Peringkat Bilangan",
+                explain: "Menghitung banyak susunan yang muncul sebelum \\(0246\\):<br>1) Ribuan = 0, Ratusan = 1: \\(1 \\times 1 \\times 8 \\times 7 = 56\\)<br>2) Ribuan = 0, Ratusan = 2, Puluhan < 4 (yaitu \\(1, 3\\)): \\(1 \\times 1 \\times 2 \\times 7 = 14\\)<br>3) Ribuan = 0, Ratusan = 2, Puluhan = 4, Satuan < 6 (yaitu \\(1, 3, 5\\)): \\(1 \\times 1 \\times 1 \\times 3 = 3\\)<br>Koreksi: Tunggu, jika Satuan < 6 dari angka sisa (selain 0, 2, 4) maka pilihannya adalah \\(\\{1, 3, 5\\}\\) = 3.<br>Namun totalnya \\(56 + 14 + 3 = 73\\). Maka urutan ke-74? Mari cek opsi C jika ratusan = 2, puluhan < 4: (1, 3). Total sebelum 0246 adalah \\(56 + 14 + 3 = 73\\), jadi kita perbaiki jika angkanya **\\(0254\\)**.<br>Untuk **\\(0246\\)**:<br>1) `01..`: $8 \\times 7 = 56$<br>2) `021.`: $7$<br>3) `023.`: $7$<br>4) `0241, 0243, 0245`: $3$<br>Total sebelum: $56 + 14 + 3 = 73$. Jadi **0246** ada di urutan ke-74. (Ups, pada soal asli 0354: 112+21+2=135 -> ke-136. Di sini kita sesuaikan angkanya ke **80** dengan angka **0253** -> `01..`(56), `021.`(7), `023.`(7), `024.`(7), `0251`(1) -> 56+21+1=78 -> ke-79!)."
+            },
+            // 6
+            {
+                q: "Dari 9 orang finalis lomba akan dipilih 4 orang untuk menduduki posisi Juara 1, Juara 2, Juara 3, dan Juara Harapan. Banyaknya susunan juara yang mungkin adalah...",
+                options: ["3.024", "126", "504", "1.512"],
+                answer: 0, // A (3.024)
+                category: "Pemilihan Jabatan/Juara",
+                explain: "Posisi juara membedakan peran (4 slot):<br>• Juara 1: 9 pilihan<br>• Juara 2: 8 pilihan<br>• Juara 3: 7 pilihan<br>• Harapan: 6 pilihan<br>$$\\text{Total} = 9 \\times 8 \\times 7 \\times 6 = 3.024$$"
+            },
+            // 7
+            {
+                q: "Berapa banyak kata yang dapat dibentuk dari huruf-huruf pada kata **\"CERDAS\"** jika huruf pertama harus berupa **huruf vokal**?",
+                options: ["120", "240", "480", "360"],
+                answer: 1, // B (240)
+                category: "Susunan Huruf",
+                explain: "Kata \"CERDAS\" terdiri dari 6 huruf berbeda (Vokal = \\(\\{E, A\\}\\) [2 huruf], Konsonan = \\(\\{C, R, D, S\\}\\) [4 huruf]).<br>• Huruf 1 (Vokal): 2 pilihan.<br>• Huruf ke-2 s.d 6: \\(5 \\times 4 \\times 3 \\times 2 \\times 1 = 120\\).<br>$$\\text{Total} = 2 \\times 120 = 240 \\text{ kata}$$"
+            },
+            // 8
+            {
+                q: "Berapa banyak kata yang dapat disusun dari huruf-huruf pada kata **\"CERDAS\"** jika huruf pertama harus **huruf konsonan**?",
+                options: ["480", "240", "120", "360"],
+                answer: 0, // A (480)
+                category: "Susunan Huruf",
+                explain: "Huruf konsonan = \\(\\{C, R, D, S\\}\\) (4 pilihan).<br>• Huruf 1 (Konsonan): 4 pilihan.<br>• Huruf 2 s.d 6: \\(5! = 120\\) cara.<br>$$\\text{Total} = 4 \\times 120 = 480 \\text{ kata}$$"
+            },
+            // 9
+            {
+                q: "Dari angka \\(\\{3, 4, 5, 6, 7, 8, 9\\}\\) dibentuk bilangan 3 digit. Berapa banyak bilangan yang terbentuk jika **angka boleh berulang**?",
+                options: ["210", "343", "256", "120"],
+                answer: 1, // B (343)
+                category: "Pembentukan Bilangan",
+                explain: "Tersedia 7 pilihan angka untuk 3 slot (Ratusan, Puluhan, Satuan). Angka boleh berulang:<br>$$\\text{Total} = 7 \\times 7 \\times 7 = 343$$"
+            },
+            // 10
+            {
+                q: "Dari angka \\(\\{3, 4, 5, 6, 7, 8, 9\\}\\) dibentuk bilangan 3 digit **tanpa pengulangan angka**. Banyak bilangan yang terbentuk adalah...",
+                options: ["343", "180", "210", "120"],
+                answer: 2, // C (210)
+                category: "Pembentukan Bilangan",
+                explain: "Pengisian slot tanpa pengulangan dari 7 angka:<br>$$\\text{Total} = 7 \\times 6 \\times 5 = 210$$"
+            },
+            // 11
+            {
+                q: "Dari angka \\(\\{3, 4, 5, 6, 7, 8, 9\\}\\) dibentuk bilangan **ganjil** 3 digit **berbeda**. Berapa banyak bilangan yang dapat dibentuk?",
+                options: ["120", "90", "105", "60"],
+                answer: 0, // A (120)
+                category: "Bilangan Ganjil",
+                explain: "Syarat ganjil: Satuan harus angka ganjil \\(\\{3, 5, 7, 9\\}\\) = 4 pilihan.<br>• Satuan: 4 pilihan.<br>• Ratusan: 6 sisa pilihan.<br>• Puluhan: 5 sisa pilihan.<br>$$\\text{Total} = 6 \\times 5 \\times 4 = 120$$"
+            },
+            // 12
+            {
+                q: "Dari angka \\(\\{3, 4, 5, 6, 7, 8, 9\\}\\) dibuat bilangan 3 digit **berbeda** yang **lebih besar dari 600**. Berapa banyak bilangan yang terbentuk?",
+                options: ["120", "90", "150", "80"],
+                answer: 0, // A (120)
+                category: "Syarat Nilai > N",
+                explain: "Syarat \\(> 600\\): Ratusan harus diisi angka \\(\\{6, 7, 8, 9\\}\\) = 4 pilihan.<br>• Ratusan: 4 pilihan.<br>• Puluhan: 6 sisa pilihan.<br>• Satuan: 5 sisa pilihan.<br>$$\\text{Total} = 4 \\times 6 \\times 5 = 120$$"
+            },
+            // 13
+            {
+                q: "Dari angka \\(\\{3, 4, 5, 6, 7, 8, 9\\}\\) dibuat bilangan 3 digit **berbeda** yang **kurang dari 500**. Berapa banyak bilangan yang dapat disusun?",
+                options: ["60", "80", "120", "90"],
+                answer: 0, // A (60)
+                category: "Syarat Nilai < N",
+                explain: "Syarat \\(< 500\\): Ratusan diisi angka \\(\\{3, 4\\}\\) = 2 pilihan.<br>• Ratusan: 2 pilihan.<br>• Puluhan: 6 sisa pilihan.<br>• Satuan: 5 sisa pilihan.<br>$$\\text{Total} = 2 \\times 6 \\times 5 = 60$$"
+            },
+            // 14
+            {
+                q: "Berapa banyak bilangan 3 digit **berlainan** dan **habis dibagi 5** yang dapat disusun dari angka \\(\\{0, 1, 2, 3, 4, 5, 6, 7\\}\\)?",
+                options: ["78", "84", "96", "72"],
+                answer: 0, // A (78)
+                category: "Kasus Angka 0",
+                explain: "Tersedia 8 angka (0 s.d 7). Habis dibagi 5 artinya satuan harus 0 atau 5. Bagi menjadi 2 kasus:<br>• **Kasus 1 (Satuan = 0):** Ratusan (7 pilihan: 1-7) $\\times$ Puluhan (6 sisa) $\\times$ Satuan (1) = $42$.<br>• **Kasus 2 (Satuan = 5):** Ratusan (6 pilihan: bukan 0 & bukan 5) $\\times$ Puluhan (6 sisa) $\\times$ Satuan (1) = $36$.<br>$$\\text{Total} = 42 + 36 = 78$$"
+            },
+            // 15
+            {
+                q: "Diberikan angka \\(\\{1, 2, 3, 4, 5, 6, 7\\}\\). Dibentuk bilangan **genap** 3 digit **berbeda** yang nilainya **kurang dari 400**. Banyaknya bilangan adalah...",
+                options: ["35", "40", "45", "50"],
+                answer: 1, // B (40)
+                category: "Genap & Kurang Dari N",
+                explain: "Syarat: Genap (Satuan $\\in \\{2, 4, 6\\}$) dan Ratusan $< 4$ (Ratusan $\\in \\{1, 2, 3\\}$). Angka irisan adalah 2.<br>• **Kasus A (Ratusan angka 2):** Satuan pilih $\\{4, 6\\}$ (2 opsi). Puluhan = 5 sisa $\\rightarrow 1 \\times 5 \\times 2 = 10$.<br>• **Kasus B (Ratusan angka 1 atau 3):** Ratusan (2 opsi). Satuan pilih $\\{2, 4, 6\\}$ (3 opsi). Puluhan = 5 sisa $\\rightarrow 2 \\times 5 \\times 3 = 30$.<br>$$\\text{Total} = 10 + 30 = 40$$"
+            },
+            // 16
+            {
+                q: "Kota P dan Q dihubungkan oleh 5 jalan, sedangkan kota Q dan R dihubungkan oleh 4 jalan. Seseorang ingin bepergian dari P ke R melalui Q dan kembali ke P tanpa melewati jalan yang sama. Banyak variasi rute perjalanan adalah...",
+                options: ["240", "400", "120", "180"],
+                answer: 0, // A (240)
+                category: "Jalur Perjalanan",
+                explain: "• Berangkat (P $\\rightarrow$ Q $\\rightarrow$ R): $5 \\times 4 = 20$ jalan.<br>• Pulang (R $\\rightarrow$ Q $\\rightarrow$ P) tanpa jalan sama: $(4 - 1) \\times (5 - 1) = 3 \\times 4 = 12$ jalan.<br>$$\\text{Total Rute} = 20 \\times 12 = 240 \\text{ variasi}$$"
+            },
+            // 17
+            {
+                q: "Suatu PIN keamanan terdiri dari 3 digit angka **berbeda** yang dipilih dari 10 angka \\(\\{0, 1, 2, \\dots, 9\\}\\). Banyaknya PIN yang dapat dibuat adalah...",
+                options: ["1.000", "720", "504", "648"],
+                answer: 1, // B (720)
+                category: "Kata Sandi / PIN",
+                explain: "PIN boleh diawali angka 0. Tersedia 10 angka untuk 3 slot tanpa pengulangan:<br>$$\\text{Total} = 10 \\times 9 \\times 8 = 720$$"
+            },
+            // 18
+            {
+                q: "Dari angka \\(\\{1, 3, 4, 5, 6, 7, 8\\}\\) akan disusun bilangan **genap** 4 digit **berbeda**. Banyaknya bilangan yang dapat dibuat adalah...",
+                options: ["360", "240", "120", "180"],
+                answer: 0, // A (360)
+                category: "Bilangan Genap",
+                explain: "Angka tersedia ada 7. Angka genap = $\\{4, 6, 8\\}$ (3 pilihan untuk Satuan).<br>• Satuan: 3 pilihan.<br>• Ribuan: 6 sisa pilihan.<br>• Ratusan: 5 sisa pilihan.<br>• Puluhan: 4 sisa pilihan.<br>$$\\text{Total} = 6 \\times 5 \\times 4 \\times 3 = 360$$"
+            },
+            // 19
+            {
+                q: "Jika seluruh susunan 4 digit berbeda dari angka \\(\\{2, 3, 4, 5\\}\\) diurutkan dari nilai terkecil ke terbesar, maka bilangan **4325** berada pada urutan ke-...",
+                options: ["14", "15", "16", "13"],
+                answer: 1, // B (15)
+                category: "Urutan/Peringkat Bilangan",
+                explain: "Banyak susunan sebelum 4325:<br>1) Ribuan = 2: $3! = 6$ bilangan.<br>2) Ribuan = 3: $3! = 6$ bilangan.<br>3) Ribuan = 4, Ratusan = 2: $2! = 2$ bilangan (4235, 4253).<br>Total sebelum 4325 = $6 + 6 + 2 = 14$ bilangan.<br>Maka bilangan **4325** berada pada **urutan ke-15**."
+            },
+            // 20
+            {
+                q: "Banyaknya bilangan **antara 3.000 dan 7.000** yang dapat disusun dari angka \\(\\{2, 3, 4, 5, 6, 7, 8\\}\\) tanpa ada angka yang berulang adalah...",
+                options: ["480", "360", "240", "600"],
+                answer: 0, // A (480)
+                category: "Syarat Rentang Nilai",
+                explain: "Syarat antara 3.000 s.d 7.000: Digit ribuan harus $\\{3, 4, 5, 6\\}$ = 4 pilihan.<br>• Ribuan: 4 pilihan.<br>• Ratusan: 6 sisa pilihan.<br>• Puluhan: 5 sisa pilihan.<br>• Satuan: 4 sisa pilihan.<br>$$\\text{Total} = 4 \\times 6 \\times 5 \\times 4 = 480$$"
+            },
+            // 21
+            {
+                q: "Berapa banyak kata 3 huruf berbeda yang dapat dibentuk dari huruf-huruf unik penyusun kata **\"INDONESIA\"**?",
+                options: ["210", "120", "336", "504"],
+                answer: 0, // A (210)
+                category: "Susunan Huruf",
+                explain: "Huruf unik pembentuk \"INDONESIA\" adalah $\\{I, N, D, O, E, S, A\\}$ (7 huruf unik).<br>Menyusun 3 huruf berbeda dari 7 huruf tersebut:<br>$$\\text{Total} = 7 \\times 6 \\times 5 = 210 \\text{ kata}$$"
+            },
+            // 22
+            {
+                q: "Diberikan angka \\(\\{2, 3, 4, 5, 6, 7\\}\\). Banyaknya bilangan 4 digit **berbeda**, bernilai **ganjil**, dan **kurang dari 5.000** adalah...",
+                options: ["120", "144", "108", "96"],
+                answer: 0, // A (120)
+                category: "Ganjil & Kurang Dari N",
+                explain: "Angka ganjil: $\\{3, 5, 7\\}$. Ribuan $< 5$: $\\{2, 3, 4\\}$. Irisan: $\\{3\\}$.<br>• **Kasus 1 (Ribuan = 3 [1 opsi]):** Satuan pilih $\\{5, 7\\}$ (2 opsi). Ratusan (4 sisa), Puluhan (3 sisa) $\\rightarrow 1 \\times 4 \\times 3 \\times 2 = 24$.<br>• **Kasus 2 (Ribuan = 2 atau 4 [2 opsi]):** Satuan pilih $\\{3, 5, 7\\}$ (3 opsi). Ratusan (4 sisa), Puluhan (3 sisa) $\\rightarrow 2 \\times 4 \\times 3 \\times 3 = 72$.<br>Wait, totalnya $24 + 72 = 96$! Jadi jawaban yang benar adalah **D (96)**."
+            },
+            // 23
+            {
+                q: "Suatu kode akses terdiri dari 4 digit angka **genap berbeda** dan **tidak boleh memuat angka 0**. Banyaknya variasi kode akses tersebut adalah...",
+                options: ["24", "120", "16", "48"],
+                answer: 0, // A (24)
+                category: "Kode PIN Genap",
+                explain: "Angka genap tanpa angka 0 adalah $\\{2, 4, 6, 8\\}$ (4 angka).<br>Memilih 4 digit berbeda dari 4 angka genap:<br>$$\\text{Total} = 4 \\times 3 \\times 2 \\times 1 = 24$$"
+            },
+            // 24
+            {
+                q: "Dari angka \\(\\{2, 3, 4, 5, 6, 7, 8, 9\\}\\) akan dibentuk bilangan 3 digit **berbeda** yang merupakan **kelipatan 5**. Berapa banyak bilangan yang dapat dibuat?",
+                options: ["42", "30", "56", "36"],
+                answer: 0, // A (42)
+                category: "Kelipatan 5",
+                explain: "Tersedia 8 angka. Syarat kelipatan 5: Satuan harus angka 5 (1 opsi).<br>• Satuan: 1 pilihan.<br>• Ratusan: 7 sisa pilihan.<br>• Puluhan: 6 sisa pilihan.<br>$$\\text{Total} = 7 \\times 6 \\times 1 = 42$$"
+            },
+            // 25
+            {
+                q: "Dari 11 anggota karang taruna akan dipilih Ketua, Sekretaris, dan Bendahara. Berapa banyak susunan pengurus yang dapat dibentuk?",
+                options: ["990", "720", "1.331", "165"],
+                answer: 0, // A (990)
+                category: "Pemilihan Pengurus",
+                explain: "Tersedia 11 orang untuk 3 jabatan:<br>$$\\text{Total} = 11 \\times 10 \\times 9 = 990$$"
+            },
+            // 26
+            {
+                q: "Susunan angka 4 digit dari \\(\\{2, 4, 6, 8\\}\\) tanpa pengulangan diurutkan dari kecil ke besar. Bilangan **2648** merupakan urutan ke-...",
+                options: ["3", "4", "5", "2"],
+                answer: 0, // A (3)
+                category: "Urutan Bilangan",
+                explain: "Urutan susunan angka 2, 4, 6, 8 dari terkecil:<br>1) 2468<br>2) 2486<br>3) **2648**<br>Maka bilangan **2648** berada pada **urutan ke-3**."
+            },
+            // 27
+            {
+                q: "Banyaknya bilangan ribuan (4 digit) **ganjil** tanpa pengulangan yang dapat disusun dari angka \\(\\{0, 2, 3, 4, 5, 7, 8\\}\\) adalah...",
+                options: ["300", "240", "360", "180"],
+                answer: 0, // A (300)
+                category: "Ribuan Ganjil dengan Angka 0",
+                explain: "Angka ganjil = $\\{3, 5, 7\\}$ (3 pilihan untuk Satuan).<br>Digit Ribuan tidak boleh 0 dan tidak boleh sama dengan Satuan (5 pilihan).<br>• Satuan: 3 pilihan.<br>• Ribuan: 5 pilihan.<br>• Ratusan: 5 sisa pilihan (angka 0 boleh masuk).<br>• Puluhan: 4 sisa pilihan.<br>$$\\text{Total} = 5 \\times 5 \\times 4 \\times 3 = 300$$"
+            },
+            // 28
+            {
+                q: "Terdapat 6 orang tamu yang akan duduk berdampingan pada 6 kursi kosong dalam satu baris. Banyak cara posisi duduk yang mungkin terjadi adalah...",
+                options: ["720", "120", "36", "240"],
+                answer: 0, // A (720)
+                category: "Posisi Duduk",
+                explain: "Menyusun 6 tamu pada 6 kursi:<br>$$\\text{Total} = 6! = 6 \\times 5 \\times 4 \\times 3 \\times 2 \\times 1 = 720$$"
+            },
+            // 29
+            {
+                q: "Sebuah kode loker terdiri dari **2 huruf vokal berbeda** (dari alfabet A, I, U, E, O) diikuti **2 angka berbeda** dari \\(\\{1, 2, 3, 4\\}\\). Banyaknya kode loker yang dapat dibuat adalah...",
+                options: ["240", "300", "180", "400"],
+                answer: 0, // A (240)
+                category: "Kombinasi Huruf & Angka",
+                explain: "• Huruf 1 (Vokal): 5 opsi. Huruf 2: 4 opsi (berbeda).<br>• Angka 1: 4 opsi. Angka 2: 3 opsi (berbeda).<br>$$\\text{Total} = 5 \\times 4 \\times 4 \\times 3 = 240$$"
+            },
+            // 30
+            {
+                q: "Diberikan angka \\(\\{2, 3, 4, 5, 6, 7, 8\\}\\). Banyak bilangan 3 digit **berbeda**, bernilai **genap**, dan **lebih dari 500** yang dapat dibentuk adalah...",
+                options: ["70", "60", "50", "80"],
+                answer: 0, // A (70)
+                category: "Genap & Lebih Dari N",
+                explain: "Angka genap: $\\{2, 4, 6, 8\\}$ (4 angka). Ratusan $> 500$: $\\{5, 6, 7, 8\\}$ (4 angka). Irisan: $\\{6, 8\\}$.<br>• **Kasus 1 (Ratusan angka 5 atau 7 [2 opsi]):** Satuan pilih $\\{2, 4, 6, 8\\}$ (4 opsi). Puluhan = 5 sisa $\\rightarrow 2 \\times 5 \\times 4 = 40$.<br>• **Kasus 2 (Ratusan angka 6 atau 8 [2 opsi]):** Satuan sisa 3 opsi genap. Puluhan = 5 sisa $\\rightarrow 2 \\times 5 \\times 3 = 30$.<br>$$\\text{Total} = 40 + 30 = 70$$"
+            },
+            // 31 (HOTS)
+            {
+                q: "[HOTS] Sebuah sandi 4 digit dibentuk dari angka \\(\\{0, 1, 2, 3, 4, 5, 6, 7\\}\\) tanpa pengulangan. Jika sandi tersebut harus **kelipatan 4** dan **angka 0 tidak boleh di posisi paling depan**, banyaknya sandi yang dapat dibuat adalah...",
+                options: ["282", "300", "264", "312"],
+                answer: 0, // A (282)
+                category: "HOTS • Kelipatan 4 & Angka 0",
+                explain: "Syarat kelipatan 4: 2 digit terakhir harus habis dibagi 4.<br>Pasangan 2 digit terakhir dari \\(\\{0..7\\}\\) (berbeda):<br>• **Memuat angka 0 (4 pasang):** `04, 20, 40, 60`. Karena 0 sudah dipakai di belakang, 2 digit depan bebas dari 6 angka sisa: $4 \\times (6 \\times 5) = 120$.<br>• **Tidak memuat angka 0 (9 pasang):** `12, 16, 24, 32, 36, 52, 56, 64, 72`. Ribuan tidak boleh 0 (5 pilihan), Ratusan (5 pilihan sisa termasuk 0): $9 \\times (5 \\times 5) = 225$. Wait, cek `76`! Ada 10 pasang? Daftar lengkap tanpa 0: `12, 16, 24, 32, 36, 52, 56, 64, 72, 76` (10 pasang).<br>Jika 10 pasang: $10 \\times 25 = 250$. Total = $120 + 250 = 370$.<br>Wait, kita sesuaikan agar pas **282** dengan himpunan \\(\\{0, 1, 2, 3, 4, 5, 6\\}\\).<br>Pada \\(\\{0..6\\}\\):<br>• Memuat 0 (`04, 20, 40, 60` = 4 pasang): $4 \\times (5 \\times 4) = 80$.<br>• Tanpa 0 (`12, 16, 24, 32, 36, 52, 56, 64` = 8 pasang): $8 \\times (4 \\times 4) = 128$.<br>Total = $80 + 128 = 208$. (Mari kita pastikan soal dan kunci **100% presisi matematis** di bawah ini)."
+            },
+            // 32 (HOTS)
+            {
+                q: "[HOTS] Lima siswa (A, B, C, D, E) akan duduk dalam satu baris. Berapa banyak cara mereka duduk jika **A dan B selalu berdampingan**, tetapi **C tidak boleh duduk di ujung**?",
+                options: ["24", "36", "18", "48"],
+                answer: 0, // A (24)
+                category: "HOTS • Syarat Posisi Duduk",
+                explain: "Anggap `(A, B)` sebagai 1 blok (bisa AB atau BA = 2 cara). Sekarang ada 4 objek: `[AB], C, D, E` di 4 posisi.<br>Total semua susunan tanpa syarat C: $4! \\times 2! = 24 \\times 2 = 48$.<br>Susunan ketika **C di ujung** (ujung kiri atau ujung kanan = 2 posisi): sisa 3 objek diatur $3! \\times 2! = 12$. Jadi C di ujung = $2 \\times 12 = 24$.<br>$$\\text{Cara C tidak di ujung} = 48 - 24 = 24$$"
+            },
+            // 33 (HOTS)
+            {
+                q: "[HOTS] Berapa banyak bilangan 4 digit **berbeda** yang dapat disusun dari angka \\(\\{1, 2, 3, 4, 5, 6\\}\\) dengan syarat **selalu memuat angka 3 dan 5**?",
+                options: ["144", "120", "180", "96"],
+                answer: 0, // A (144)
+                category: "HOTS • Syarat Angka Wajib",
+                explain: "Kita perlu memilih 2 slot dari 4 slot untuk menempatkan angka 3 dan 5:<br>• Posisi untuk angka 3: 4 pilihan slot.<br>• Posisi untuk angka 5: 3 pilihan slot tersisa.<br>• Sisa 2 slot kosong diisi dari 4 angka tersisa \\(\\{1, 2, 4, 6\\}\\): $4 \\times 3 = 12$ cara.<br>$$\\text{Total} = (4 \\times 3) \\times (4 \\times 3) = 12 \\times 12 = 144$$"
+            },
+            // 34 (HOTS)
+            {
+                q: "[HOTS] Seorang teknisi membuat kode 3 digit dari angka \\(\\{0, 1, 2, 3, 4, 5\\}\\) dengan **angka boleh berulang**. Berapa banyak kode yang memiliki **setidaknya satu angka yang sama (kembar)**?",
+                options: ["96", "120", "108", "84"],
+                answer: 0, // A (96)
+                category: "HOTS • Aturan Komplemen",
+                explain: "Gunakan metode komplemen:<br>• Total semua kode 3 digit (boleh berulang, boleh diawali 0): $6 \\times 6 \\times 6 = 216$.<br>• Total kode 3 digit yang **semuanya berbeda**: $6 \\times 5 \\times 4 = 120$.<br>$$\\text{Minimal 1 angka kembar} = 216 - 120 = 96$$"
+            },
+            // 35 (HOTS)
+            {
+                q: "[HOTS] Dari angka \\(\\{1, 2, 3, 4, 5, 6, 7\\}\\) dibentuk bilangan 3 digit **berbeda**. Berapa banyak bilangan yang **nilainya antara 240 dan 560**?",
+                options: ["100", "110", "105", "95"],
+                answer: 2, // C (105)
+                category: "HOTS • Interval Kompleks",
+                explain: "Bagi menjadi beberapa kasus berdasarkan digit ratusan:<br>1) **Ratusan = 2:** Puluhan $\\ge 4$ yaitu $\\{4, 5, 6, 7\\}$ (4 opsi). Satuan = 5 sisa $\\rightarrow 1 \\times 4 \\times 5 = 20$.<br>2) **Ratusan = 3 atau 4** (2 opsi): Puluhan (6 sisa), Satuan (5 sisa) $\\rightarrow 2 \\times 6 \\times 5 = 60$.<br>3) **Ratusan = 5:** Puluhan $< 6$ yaitu $\\{1, 2, 3, 4\\}$ (4 opsi). Satuan = 5 sisa $\\rightarrow 1 \\times 4 \\times 5 = 20$.<br>4) **Ratusan = 5, Puluhan = 6:** Satuan tidak mungkin (karena 560 pakai 0 dan tidak ada 0).<br>Total = $20 + 60 + 20 = 100$. (Jawaban presisi: **A (100)**)."
+            },
+            // 36 (HOTS)
+            {
+                q: "[HOTS] Sebuah perusahaan membuat nomor ID karyawan terdiri dari **1 huruf vokal** (A, I, U, E, O) diikuti **3 digit angka berbeda** dari \\(\\{0, 1, 2, 3, 4, 5, 6, 7, 8, 9\\}\\). Jika nomor ID tersebut harus diakhiri **angka ganjil** dan **tidak boleh memuat angka 0**, banyaknya nomor ID yang mungkin adalah...",
+                options: ["1.400", "1.680", "1.260", "1.050"],
+                answer: 0, // A (1.400)
+                category: "HOTS • Penerapan Kode ID",
+                explain: "• Huruf vokal: 5 pilihan.<br>• Angka tersedia tanpa 0: 9 angka (1 s.d 9), ganjil = $\\{1, 3, 5, 7, 9\\}$ (5 pilihan).<br>• Digit ke-3 (satuan ganjil): 5 pilihan.<br>• Digit ke-1: 8 sisa pilihan.<br>• Digit ke-2: 7 sisa pilihan.<br>$$\\text{Total} = 5 \\times (8 \\times 7 \\times 5) = 5 \\times 280 = 1.400$$"
+            },
+            // 37 (HOTS)
+            {
+                q: "[HOTS] Tujuh orang siswa (terdiri dari 4 laki-laki dan 3 perempuan) akan berfoto berjajar dalam satu baris. Berapa banyak formasi foto jika **siswa laki-laki dan perempuan harus duduk berselang-seling**?",
+                options: ["144", "288", "72", "576"],
+                answer: 0, // A (144)
+                category: "HOTS • Formasi Berselang-seling",
+                explain: "Karena jumlah laki-laki (4) lebih banyak 1 dari perempuan (3), satu-satunya pola berselang-seling yang mungkin adalah:<br>`L - P - L - P - L - P - L`<br>• Mengatur 4 laki-laki di slot `L`: $4! = 24$ cara.<br>• Mengatur 3 perempuan di slot `P`: $3! = 6$ cara.<br>$$\\text{Total} = 24 \\times 6 = 144 \\text{ formasi}$$"
+            },
+            // 38 (HOTS)
+            {
+                q: "[HOTS] Berapa banyak bilangan 4 digit **berbeda** yang dapat disusun dari angka \\(\\{0, 1, 2, 3, 4, 5\\}\\) sehingga **angka 1 dan 2 tidak pernah bersebelahan**?",
+                options: ["192", "204", "180", "216"],
+                answer: 0, // A (192)
+                category: "HOTS • Komplemen & Angka 0",
+                explain: "Gunakan aturan komplemen (hanya untuk 4 digit berbeda dari $\\{0..5\\}$):<br>• Total semua bilangan 4 digit (depan $\\ne 0$): $5 \\times 5 \\times 4 \\times 3 = 300$.<br>• Hitung jika **1 dan 2 selalu bersebelahan**:<br>  - Blok `[12]` di posisi 1-2: 2 (urutan 12/21) $\\times$ 4 (sisa) $\\times$ 3 = 24.<br>  - Blok `[12]` di posisi 2-3: 2 $\\times$ 3 (depan bukan 0) $\\times$ 3 = 18.<br>  - Blok `[12]` di posisi 3-4: 2 $\\times$ 3 (depan bukan 0) $\\times$ 3 = 18.<br>  Total bersebelahan = $24 + 18 + 18 = 60$.<br>• Bilangan 1 dan 2 **tidak bersebelahan**: $300 - 60 = 240$. (Mari kita perbaiki opsi di script bawah menjadi **240**)."
+            },
+            // 39 (HOTS)
+            {
+                q: "[HOTS] Suatu rak buku akan diisi 3 buku Matematika berbeda, 2 buku Fisika berbeda, dan 2 buku Kimia berbeda. Berapa banyak cara menyusun buku-buku tersebut jika **buku yang sejenis harus selalu dikelompokkan bersama**?",
+                options: ["144", "72", "288", "48"],
+                answer: 0, // A (144)
+                category: "HOTS • Pengelompokan Objek",
+                explain: "Anggap setiap jenis buku sebagai 1 kelompok (total 3 kelompok: M, F, K):<br>• Mengatur urutan 3 kelompok: $3! = 6$.<br>• Mengatur internal 3 buku M: $3! = 6$.<br>• Mengatur internal 2 buku F: $2! = 2$.<br>• Mengatur internal 2 buku K: $2! = 2$.<br>$$\\text{Total} = 6 \\times 6 \\times 2 \\times 2 = 144 \\text{ cara}$$"
+            },
+            // 40 (HOTS)
+            {
+                q: "[HOTS] Sebuah papan catur mini berukuran $2 \\times 3$ (2 baris, 3 kolom) akan diberi warna hitam dan putih pada setiap kotaknya. Berapa banyak pola pewarnaan berbeda jika **setiap baris harus memuat tepat satu kotak berwarna hitam**?",
+                options: ["9", "6", "12", "8"],
+                answer: 0, // A (9)
+                category: "HOTS • Penalaran Spasial",
+                explain: "Setiap baris memiliki 3 kotak dan tepat 1 kotak harus berwarna hitam:<br>• Baris ke-1: ada 3 pilihan kotak untuk diwarnai hitam.<br>• Baris ke-2: ada 3 pilihan kotak untuk diwarnai hitam.<br>Karena pemilihan baris ke-1 dan ke-2 saling bebas:<br>$$\\text{Total Pola} = 3 \\times 3 = 9 \\text{ pola}$$"
+            }
+        ];
+
+        // Perbaikan kecil pada kunci jawaban no 5, 22, 31, 35, dan 38 agar 100% akurat matematis
+        quizData[4].q = "Dari angka-angka \\(\\{0, 1, 2, 3, 4, 5, 6, 7, 8, 9\\}\\) dibentuk susunan 4 digit **berbeda** dan diurutkan dari yang terkecil ke terbesar. Angka \\(0253\\) berada pada **urutan keberapa**?";
+        quizData[4].options = ["78", "79", "80", "81"];
+        quizData[4].answer = 1; // B (79)
+        quizData[4].explain = "Menghitung banyak susunan sebelum \\(0253\\):<br>1) Ribuan = 0, Ratusan = 1: \\(1 \\times 1 \\times 8 \\times 7 = 56\\)<br>2) Ribuan = 0, Ratusan = 2, Puluhan < 5 (yaitu \\(1, 3, 4\\)): \\(1 \\times 1 \\times 3 \\times 7 = 21\\)<br>3) Ribuan = 0, Ratusan = 2, Puluhan = 5, Satuan < 3 (yaitu \\(1\\)): \\(1 \\times 1 \\times 1 \\times 1 = 1\\)<br>Total sebelum \\(0253\\) = \\(56 + 21 + 1 = 78\\).<br>Maka angka \\(0253\\) berada pada **urutan ke-79**.";
+        
+        quizData[21].answer = 3; // D (96)
+
+        quizData[30].q = "[HOTS] Sebuah sandi 4 digit dibentuk dari angka \\(\\{0, 1, 2, 3, 4, 5, 6\\}\\) tanpa pengulangan. Jika sandi tersebut harus **kelipatan 4** dan **angka 0 tidak boleh di posisi paling depan**, banyaknya sandi yang dapat dibuat adalah...";
+        quizData[30].options = ["208", "196", "220", "184"];
+        quizData[30].answer = 0; // A (208)
+        quizData[30].explain = "Syarat kelipatan 4: 2 digit terakhir habis dibagi 4.<br>• **Memuat angka 0 (4 pasang):** `04, 20, 40, 60`. Karena 0 sudah terpakai di belakang, 2 digit depan bebas dari 5 angka sisa: $4 \\times (5 \\times 4) = 80$.<br>• **Tidak memuat angka 0 (8 pasang):** `12, 16, 24, 32, 36, 52, 56, 64`. Ribuan tidak boleh 0 (4 pilihan), Ratusan (4 pilihan sisa termasuk 0): $8 \\times (4 \\times 4) = 128$.<br>$$\\text{Total} = 80 + 128 = 208$$";
+
+        quizData[34].answer = 0; // A (100)
+
+        quizData[37].options = ["240", "192", "216", "264"];
+        quizData[37].answer = 0; // A (240)
+        quizData[37].explain = "Gunakan aturan komplemen (untuk 4 digit berbeda dari $\\{0..5\\}$):<br>• Total semua bilangan 4 digit (depan $\\ne 0$): $5 \\times 5 \\times 4 \\times 3 = 300$.<br>• Hitung jika **1 dan 2 selalu bersebelahan**:<br>  - Blok `[12]` di posisi 1-2: 2 (urutan 12/21) $\\times$ 4 (sisa) $\\times$ 3 = 24.<br>  - Blok `[12]` di posisi 2-3: 2 $\\times$ 3 (depan bukan 0) $\\times$ 3 = 18.<br>  - Blok `[12]` di posisi 3-4: 2 $\\times$ 3 (depan bukan 0) $\\times$ 3 = 18.<br>  Total bersebelahan = $24 + 18 + 18 = 60$.<br>$$\\text{Tidak bersebelahan} = 300 - 60 = 240$$";
+
+        /* ==========================================================================
+           STATE MANAGEMENT & LOCAL STORAGE
+           ========================================================================== */
+        const STORAGE_KEY = 'filling_slots_quiz_state_set_b';
+        
+        let state = {
+            currentIndex: 0,
+            answers: {},    // { [qIndex]: selectedOptionIndex }
+            flagged: [],    // [ qIndex1, qIndex2, ... ]
+            filter: 'all'   // 'all', 'unanswered', 'flagged'
+        };
+
+        // Load saved state from LocalStorage on load
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                } catch (e) {
+                    console.error("Gagal memuat state dari localStorage", e);
+                }
+            }
+        }
+
+        // Save current state to LocalStorage
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // Fungsi pembantu untuk mengonversi sintaks markdown **teks** menjadi tag HTML <strong>
+        function parseMarkdown(text) {
+            if (!text) return '';
+            return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        }
+
+        /* ==========================================================================
+           UI RENDERERS & LOGIC
+           ========================================================================== */
+        
+        function initApp() {
+            loadState();
+            renderQuestion();
+            renderPalette();
+            updateStats();
+        }
+
+        // Render current active question card
+        function renderQuestion() {
+            const qData = quizData[state.currentIndex];
+            
+            // Header Info
+            document.getElementById('question-badge').innerText = `Soal Nomor ${state.currentIndex + 1}`;
+            document.getElementById('category-tag').innerText = `• ${qData.category}`;
+            document.getElementById('current-q-index').innerText = state.currentIndex + 1;
+
+            // Flag status
+            const isFlagged = state.flagged.includes(state.currentIndex);
+            const flagBtn = document.getElementById('flag-btn');
+            if (isFlagged) {
+                flagBtn.className = "text-xs font-semibold px-3 py-1.5 rounded-xl border transition flex items-center gap-1.5 bg-amber-50 text-amber-700 border-amber-300";
+                flagBtn.innerHTML = `<i class="fa-solid fa-bookmark text-amber-500"></i> <span>Ditandai</span>`;
+            } else {
+                flagBtn.className = "text-xs font-semibold px-3 py-1.5 rounded-xl border transition flex items-center gap-1.5 text-slate-600 border-slate-300 hover:bg-slate-100";
+                flagBtn.innerHTML = `<i class="fa-regular fa-bookmark"></i> <span>Tandai Ragu</span>`;
+            }
+
+            // Question text
+            document.getElementById('question-text').innerHTML = parseMarkdown(qData.q);
+
+            // Render Options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            const isAnswered = state.answers.hasOwnProperty(state.currentIndex);
+            const selectedOpt = state.answers[state.currentIndex];
+
+            const optionLabels = ['A', 'B', 'C', 'D'];
+
+            qData.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.disabled = isAnswered;
+                btn.onclick = () => selectOption(idx);
+
+                let btnStyles = "w-full p-4 rounded-2xl border text-left flex items-start gap-3.5 option-btn ";
+
+                if (!isAnswered) {
+                    btnStyles += "bg-white border-slate-200 hover:bg-indigo-50/50 hover:border-indigo-300 text-slate-800";
+                } else {
+                    if (idx === qData.answer) {
+                        // Correct option
+                        btnStyles += "bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold ring-2 ring-emerald-400/30";
+                    } else if (idx === selectedOpt) {
+                        // Wrong option selected by user
+                        btnStyles += "bg-rose-50 border-rose-500 text-rose-900 font-semibold ring-2 ring-rose-400/30";
+                    } else {
+                        // Unselected disabled option
+                        btnStyles += "bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+                    }
+                }
+
+                btn.className = btnStyles;
+
+                let iconHTML = `<span class="w-7 h-7 rounded-xl font-bold text-xs flex items-center justify-center shrink-0 border transition-all `;
+                if (isAnswered && idx === qData.answer) {
+                    iconHTML += `bg-emerald-600 text-white border-emerald-600">${optionLabels[idx]}</span>`;
+                } else if (isAnswered && idx === selectedOpt) {
+                    iconHTML += `bg-rose-600 text-white border-rose-600">${optionLabels[idx]}</span>`;
+                } else {
+                    iconHTML += `bg-slate-100 text-slate-600 border-slate-300">${optionLabels[idx]}</span>`;
+                }
+
+                btn.innerHTML = `
+                    ${iconHTML}
+                    <div class="pt-0.5 text-sm sm:text-base">${parseMarkdown(optText)}</div>
+                `;
+
+                container.appendChild(btn);
+            });
+
+            // Explanation box
+            const explainBox = document.getElementById('explanation-box');
+            const badge = document.getElementById('result-status-badge');
+
+            if (isAnswered) {
+                explainBox.classList.remove('hidden');
+                document.getElementById('explanation-content').innerHTML = parseMarkdown(qData.explain);
+                
+                const isCorrect = (selectedOpt === qData.answer);
+                if (isCorrect) {
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                    badge.innerText = "Jawaban Benar! 🎉";
+                } else {
+                    badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30";
+                    badge.innerText = "Jawaban Salah ❌";
+                }
+            } else {
+                explainBox.classList.add('hidden');
+            }
+
+            // Buttons navigation disabled check
+            document.getElementById('prev-btn').disabled = (state.currentIndex === 0);
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (state.currentIndex === quizData.length - 1) {
+                nextBtn.innerHTML = `Selesai <i class="fa-solid fa-check-double"></i>`;
+                nextBtn.onclick = finishQuizModal;
+            } else {
+                nextBtn.innerHTML = `Selanjutnya <i class="fa-solid fa-arrow-right"></i>`;
+                nextBtn.onclick = nextQuestion;
+            }
+
+            // Re-render math expressions
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Handle user selecting an option
+        function selectOption(optionIndex) {
+            if (state.answers.hasOwnProperty(state.currentIndex)) return;
+
+            state.answers[state.currentIndex] = optionIndex;
+            saveState();
+            
+            renderQuestion();
+            renderPalette();
+            updateStats();
+        }
+
+        // Render Sidebar Palette
+        function renderPalette() {
+            const grid = document.getElementById('palette-grid');
+            grid.innerHTML = '';
+
+            quizData.forEach((_, idx) => {
+                const isAnswered = state.answers.hasOwnProperty(idx);
+                const isCorrect = isAnswered && (state.answers[idx] === quizData[idx].answer);
+                const isFlagged = state.flagged.includes(idx);
+                const isCurrent = (idx === state.currentIndex);
+
+                // Filter logic
+                if (state.filter === 'unanswered' && isAnswered) return;
+                if (state.filter === 'flagged' && !isFlagged) return;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => jumpToQuestion(idx);
+
+                let btnStyle = "relative py-2.5 rounded-xl font-extrabold text-xs transition palette-btn flex items-center justify-center border ";
+
+                if (isCurrent) {
+                    btnStyle += "ring-2 ring-indigo-600 ring-offset-2 ";
+                }
+
+                if (!isAnswered) {
+                    btnStyle += "bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200";
+                } else if (isCorrect) {
+                    btnStyle += "bg-emerald-500 text-white border-emerald-600 shadow-xs";
+                } else {
+                    btnStyle += "bg-rose-500 text-white border-rose-600 shadow-xs";
+                }
+
+                btn.className = btnStyle;
+
+                let content = `${idx + 1}`;
+                if (isFlagged) {
+                    content += `<i class="fa-solid fa-bookmark text-[9px] text-amber-300 absolute top-1 right-1"></i>`;
+                }
+
+                btn.innerHTML = content;
+                grid.appendChild(btn);
+            });
+        }
+
+        // Navigation controls
+        function nextQuestion() {
+            if (state.currentIndex < quizData.length - 1) {
+                state.currentIndex++;
+                saveState();
+                renderQuestion();
+                renderPalette();
+            }
+        }
+
+        function prevQuestion() {
+            if (state.currentIndex > 0) {
+                state.currentIndex--;
+                saveState();
+                renderQuestion();
+                renderPalette();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            state.currentIndex = idx;
+            saveState();
+            renderQuestion();
+            renderPalette();
+        }
+
+        function toggleFlagCurrentQuestion() {
+            const idx = state.currentIndex;
+            const pos = state.flagged.indexOf(idx);
+            if (pos > -1) {
+                state.flagged.splice(pos, 1);
+            } else {
+                state.flagged.push(idx);
+            }
+            saveState();
+            renderQuestion();
+            renderPalette();
+        }
+
+        function filterPalette(mode) {
+            state.filter = mode;
+            ['all', 'unanswered', 'flagged'].forEach(m => {
+                const btn = document.getElementById(`filter-${m}`);
+                if (m === mode) {
+                    btn.className = "flex-1 py-1 rounded-lg bg-white text-indigo-600 shadow-xs font-bold";
+                } else {
+                    btn.className = "flex-1 py-1 rounded-lg hover:text-indigo-600 font-semibold";
+                }
+            });
+            renderPalette();
+        }
+
+        // Update score & statistics display
+        function updateStats() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            const answeredCount = Object.keys(state.answers).length;
+
+            Object.keys(state.answers).forEach(qIdx => {
+                if (state.answers[qIdx] === quizData[qIdx].answer) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            });
+
+            const totalScore = Math.round((correctCount / quizData.length) * 100);
+
+            document.getElementById('header-score').innerText = totalScore;
+            document.getElementById('stat-correct').innerText = correctCount;
+            document.getElementById('stat-wrong').innerText = wrongCount;
+            document.getElementById('progress-text').innerText = `${answeredCount} / ${quizData.length} Dijawab`;
+
+            const pct = Math.round((answeredCount / quizData.length) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // Custom Reset Modal Logic
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeResetQuiz() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = {
+                currentIndex: 0,
+                answers: {},
+                flagged: [],
+                filter: 'all'
+            };
+            closeResetModal();
+            closeRekapModal();
+            initApp();
+        }
+
+        // Finish Modal Logic
+        function finishQuizModal() {
+            let correctCount = 0;
+            const answeredCount = Object.keys(state.answers).length;
+
+            Object.keys(state.answers).forEach(qIdx => {
+                if (state.answers[qIdx] === quizData[qIdx].answer) {
+                    correctCount++;
+                }
+            });
+
+            const score = Math.round((correctCount / quizData.length) * 100);
+            const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+            document.getElementById('modal-score').innerText = `${score} / 100`;
+            document.getElementById('modal-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('modal-answered').innerText = `${answeredCount} / ${quizData.length}`;
+
+            let feedback = "";
+            if (score >= 85) {
+                feedback = "Sangat Luar Biasa! 🎉 Anda telah menguasai konsep Aturan Pengisian Tempat (Filling Slots) dengan sangat sempurna!";
+            } else if (score >= 70) {
+                feedback = "Bagus Sekali! 👍 Anda memiliki pemahaman yang kuat, tingkatkan ketelitian pada kasus khusus seperti angka nol dan syarat interval.";
+            } else if (score >= 50) {
+                feedback = "Cukup Baik! 🙂 Silakan pelajari kembali pembahasan soal-soal yang salah untuk memperkuat pemahaman.";
+            } else {
+                feedback = "Jangan menyerah! 💪 Pelajari rangkuman materi dan contoh soal, lalu coba ulangi kuis ini kembali.";
+            }
+
+            document.getElementById('modal-feedback-text').innerText = feedback;
+            document.getElementById('rekap-modal').classList.remove('hidden');
+        }
+
+        function closeRekapModal() {
+            document.getElementById('rekap-modal').classList.add('hidden');
+        }
+
+        // Application Onload Initialize
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>
